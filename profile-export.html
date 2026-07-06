@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jay's Health Lab — Profile Export</title>
+<style>
+  :root{--bg:#0A0B0F;--card:#13151C;--border:rgba(120,130,160,.18);--txt:#F2F4F8;--sub:#9AA3B2;--green:#34D399;--blue:#60A5FA;--red:#F87171;--grad:linear-gradient(95deg,#34D399,#60A5FA)}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+  main{max-width:860px;margin:0 auto;padding:56px 20px}
+  a{color:inherit} .top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}
+  h1{font-size:28px;margin:0 0 8px} p{color:var(--sub);margin:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-top:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+  .stat{border:1px solid var(--border);border-radius:12px;padding:14px;background:rgba(255,255,255,.02)}
+  .stat b{display:block;font-size:22px}.stat span{font-size:13px;color:var(--sub)}
+  button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--grad);color:#07130E}
+  button.secondary{background:transparent;color:var(--txt);border:1px solid var(--border)}
+  textarea{width:100%;min-height:280px;margin-top:14px;background:#090A0D;color:var(--txt);border:1px solid var(--border);border-radius:12px;padding:14px;font:12.5px ui-monospace,SFMono-Regular,Consolas,monospace}
+  .status{font-size:13px;color:var(--sub);margin-top:10px}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Profile Export</h1>
+      <p>현재 브라우저에 저장된 식단, 운동, 콘텐츠 프로필 데이터를 서버 전환용 JSON으로 내보냅니다.</p>
+    </div>
+    <a href="app.html">앱으로 돌아가기</a>
+  </div>
+
+  <section class="card">
+    <h2>Local Member Snapshot</h2>
+    <p id="summary">localStorage를 확인하는 중입니다.</p>
+    <div class="grid">
+      <div class="stat"><b id="memberCount">0</b><span>members</span></div>
+      <div class="stat"><b id="foodCount">0</b><span>nutrition logs</span></div>
+      <div class="stat"><b id="sessionCount">0</b><span>training sessions</span></div>
+      <div class="stat"><b id="setCount">0</b><span>training sets</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <button type="button" id="download">JSON 다운로드</button>
+    <button type="button" class="secondary" id="copy">클립보드 복사</button>
+    <div class="status" id="status"></div>
+    <textarea id="output" spellcheck="false"></textarea>
+  </section>
+</main>
+
+<script>
+(function(){
+  const PROFILE_KEY = "jayslab_profiles_v2";
+  const LEGACY_LOG_KEY = "jayslab_log_v1";
+  const LEGACY_CUSTOM_KEY = "jayslab_custom_foods_v1";
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  function fallbackStore(){
+    let items = [];
+    let customFoods = [];
+    try{ items = (JSON.parse(localStorage.getItem(LEGACY_LOG_KEY)) || {}).items || []; }catch(e){}
+    try{ customFoods = JSON.parse(localStorage.getItem(LEGACY_CUSTOM_KEY)) || []; }catch(e){}
+    return {
+      schemaVersion:2,
+      currentUserId:"demo-local",
+      users:{
+        "demo-local":{
+          profile:{id:"demo-local",name:"Demo Member",createdAt:new Date().toISOString()},
+          goals:{nutrition:"maintain"},
+          nutrition:{activeMeal:"아침",items,customFoods},
+          training:{activePart:"가슴",sessions:[]},
+          content:{saved:[],categories:["운동역학","영양학","생리심리학","해부학"]}
+        }
+      }
+    };
+  }
+
+  function loadStore(){
+    try{
+      const parsed = JSON.parse(localStorage.getItem(PROFILE_KEY));
+      if(parsed && parsed.schemaVersion === 2 && parsed.users) return parsed;
+    }catch(e){}
+    return fallbackStore();
+  }
+
+  function packageExport(){
+    const store = loadStore();
+    return {
+      exportedAt:new Date().toISOString(),
+      source:"jays-health-lab-local",
+      schemaVersion:store.schemaVersion || 2,
+      currentUserId:store.currentUserId || "demo-local",
+      users:store.users || {}
+    };
+  }
+
+  function stats(pkg){
+    const users = Object.values(pkg.users || {});
+    const nutritionLogs = users.reduce((sum,u)=>sum+(((u.nutrition||{}).items||[]).length),0);
+    const sessions = users.reduce((sum,u)=>sum+(((u.training||{}).sessions||[]).length),0);
+    const sets = users.reduce((sum,u)=>sum+(((u.training||{}).sessions||[]).reduce((a,s)=>a+((s.sets||[]).length),0)),0);
+    return {users:users.length,nutritionLogs,sessions,sets};
+  }
+
+  function render(){
+    const pkg = packageExport();
+    const s = stats(pkg);
+    document.getElementById("summary").textContent = `현재 프로필: ${pkg.currentUserId} · schemaVersion ${pkg.schemaVersion}`;
+    document.getElementById("memberCount").textContent = s.users;
+    document.getElementById("foodCount").textContent = s.nutritionLogs;
+    document.getElementById("sessionCount").textContent = s.sessions;
+    document.getElementById("setCount").textContent = s.sets;
+    output.value = JSON.stringify(pkg,null,2);
+    return pkg;
+  }
+
+  document.getElementById("download").addEventListener("click",()=>{
+    const blob = new Blob([output.value],{type:"application/json;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `jays-health-lab-profile-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    status.className = "status ok";
+    status.textContent = "JSON 파일을 생성했습니다.";
+  });
+
+  document.getElementById("copy").addEventListener("click",async()=>{
+    try{
+      await navigator.clipboard.writeText(output.value);
+      status.className = "status ok";
+      status.textContent = "클립보드에 복사했습니다.";
+    }catch(e){
+      status.className = "status err";
+      status.textContent = "복사 권한이 없어 textarea 내용을 직접 선택해 복사하세요.";
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

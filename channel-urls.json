@@ -1,14 +1,14 @@
 [
     {
         "channel":  "uhoon_gym",
-        "profileUrl":  "https://YOUR_DOMAIN/link.html?src=uhoon_gym\u0026utm_source=uhoon_gym\u0026utm_medium=profile\u0026utm_campaign=health_lab_launch"
+        "profileUrl":  "https://bizuhoon.github.io/jays-health-lab/link.html?src=uhoon_gym\u0026utm_source=uhoon_gym\u0026utm_medium=profile\u0026utm_campaign=health_lab_launch"
     },
     {
         "channel":  "exercise_doctor_jay",
-        "profileUrl":  "https://YOUR_DOMAIN/link.html?src=exercise_doctor_jay\u0026utm_source=exercise_doctor_jay\u0026utm_medium=profile\u0026utm_campaign=health_lab_launch"
+        "profileUrl":  "https://bizuhoon.github.io/jays-health-lab/link.html?src=exercise_doctor_jay\u0026utm_source=exercise_doctor_jay\u0026utm_medium=profile\u0026utm_campaign=health_lab_launch"
     },
     {
         "channel":  "body_is_sin",
-        "profileUrl":  "https://YOUR_DOMAIN/link.html?src=body_is_sin\u0026utm_source=body_is_sin\u0026utm_medium=profile\u0026utm_campaign=health_lab_launch"
+        "profileUrl":  "https://bizuhoon.github.io/jays-health-lab/link.html?src=body_is_sin\u0026utm_source=body_is_sin\u0026utm_medium=profile\u0026utm_campaign=health_lab_launch"
     }
 ]
