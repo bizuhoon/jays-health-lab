@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jay's Health Lab 링크 허브</title>
+<meta name="description" content="Jay's Health Lab 무료 체험, 사전예약, 후원, 코칭 베타 링크를 한곳에 모은 공식 링크 허브.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#0A0B0F; --card:#13151C; --card2:#181B24; --border:rgba(120,130,160,.18);
+    --txt:#F2F4F8; --sub:#9AA3B2; --green:#34D399; --blue:#60A5FA; --yellow:#FBBF24;
+    --grad:linear-gradient(95deg,#34D399,#60A5FA);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:"Pretendard Variable",Pretendard,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(520px,100%);margin:0 auto;padding:34px 20px 46px}
+  .brand{text-align:center;padding:18px 0 24px}
+  .avatar{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;background:var(--grad);color:#07130E;font-weight:900;font-size:30px}
+  h1{font-size:25px;font-weight:900;letter-spacing:-.02em}
+  .sub{margin:8px auto 0;max-width:360px;color:var(--sub);font-size:14.5px}
+  .badge{display:inline-flex;margin-top:14px;padding:6px 12px;border:1px solid rgba(52,211,153,.35);border-radius:999px;background:rgba(52,211,153,.08);color:var(--green);font-size:12px;font-weight:800}
+  .links{display:grid;gap:12px;margin-top:18px}
+  .link{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--card);transition:.16s}
+  .link:hover{transform:translateY(-2px);border-color:rgba(52,211,153,.5)}
+  .link strong{display:block;font-size:15.5px}
+  .link span{display:block;margin-top:2px;color:var(--sub);font-size:12.8px}
+  .arrow{flex:none;color:var(--green);font-weight:900}
+  .primary{background:linear-gradient(180deg,rgba(52,211,153,.12),var(--card));border-color:rgba(52,211,153,.4)}
+  .support{border-color:rgba(251,191,36,.3);background:linear-gradient(180deg,rgba(251,191,36,.08),var(--card))}
+  .support .arrow{color:var(--yellow)}
+  .section-title{margin:24px 2px 9px;color:var(--sub);font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+  .note{margin-top:18px;padding:14px 15px;border:1px dashed rgba(96,165,250,.35);border-radius:14px;background:rgba(96,165,250,.06);color:var(--sub);font-size:12.8px}
+  .note b{color:var(--blue)}
+  footer{padding-top:24px;text-align:center;color:var(--sub);font-size:12px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="brand">
+    <div class="avatar">J</div>
+    <h1>Jay's Health Lab</h1>
+    <p class="sub">식단 기록, 운동 루틴, 건강정보를 한 프로필에 모으는 제이쌤의 헬스 실험실.</p>
+    <span class="badge">무료 체험 오픈</span>
+  </section>
+
+  <section class="links" aria-label="주요 링크">
+    <a class="link primary" href="app.html" data-track-link>
+      <div><strong>식단·운동 기록 무료 체험</strong><span>Health Lab 앱 바로 시작</span></div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="link" href="index.html#waitlist" data-track-link>
+      <div><strong>LAB MEMBER 사전예약</strong><span>오픈 알림과 코칭 베타 우선 안내</span></div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="link" href="index.html#knowledge" data-track-link>
+      <div><strong>건강정보 허브 보기</strong><span>운동역학·영양학·생리심리학·해부학</span></div>
+      <div class="arrow">→</div>
+    </a>
+  </section>
+
+  <div class="section-title">Support</div>
+  <section class="links" aria-label="후원 링크">
+    <a class="link support hidden" id="tossLink" href="#">
+      <div><strong>토스로 응원하기</strong><span>콘텐츠와 무료 앱 개발을 후원합니다</span></div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="link support hidden" id="kakaoLink" href="#">
+      <div><strong>카카오페이로 응원하기</strong><span>작은 후원이 Health Lab을 키웁니다</span></div>
+      <div class="arrow">→</div>
+    </a>
+    <div class="note" id="supportPlaceholder"><b>후원 링크 준비 중.</b> 토스/카카오페이 송금 링크가 발급되면 이 페이지 상단 설정값에 붙여넣으면 됩니다.</div>
+  </section>
+
+  <div class="section-title">Coaching Beta</div>
+  <section class="links" aria-label="코칭 베타">
+    <a class="link" href="index.html#waitlist" data-track-link>
+      <div><strong>4주 코칭 베타 신청</strong><span>식단·운동 기록 기반 주간 피드백</span></div>
+      <div class="arrow">→</div>
+    </a>
+  </section>
+
+  <footer>uhoon_gym · 운동닥터 제이쌤 · 네몸은죄악이다</footer>
+</main>
+
+<script>
+(function(){
+  const LINKS = {
+    toss: "",
+    kakao: ""
+  };
+  const TRACKING_KEYS = ["src","utm_source","utm_medium","utm_campaign","utm_content"];
+
+  const toss = document.getElementById("tossLink");
+  const kakao = document.getElementById("kakaoLink");
+  const placeholder = document.getElementById("supportPlaceholder");
+  const params = new URLSearchParams(location.search);
+  const tracking = new URLSearchParams();
+
+  TRACKING_KEYS.forEach(key=>{
+    if(params.has(key)) tracking.set(key, params.get(key));
+  });
+  if(!tracking.has("utm_medium")) tracking.set("utm_medium", "profile");
+  if(!tracking.has("utm_campaign")) tracking.set("utm_campaign", "health_lab_launch");
+
+  document.querySelectorAll("[data-track-link]").forEach(link=>{
+    const url = new URL(link.getAttribute("href"), location.href);
+    tracking.forEach((value,key)=>url.searchParams.set(key,value));
+    link.setAttribute("href", `${url.pathname.split("/").pop()}${url.search}${url.hash}`);
+  });
+
+  if(LINKS.toss){
+    toss.href = LINKS.toss;
+    toss.classList.remove("hidden");
+  }
+  if(LINKS.kakao){
+    kakao.href = LINKS.kakao;
+    kakao.classList.remove("hidden");
+  }
+  if(LINKS.toss || LINKS.kakao){
+    placeholder.classList.add("hidden");
+  }
+})();
+</script>
+</body>
+</html>
