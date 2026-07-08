@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "memberId": "server-member-id",
+  "importId": "profile-import-id",
+  "summary": {
+    "members": 1,
+    "member_goals": 1,
+    "custom_foods": 0,
+    "nutrition_logs": 1,
+    "training_sessions": 1,
+    "training_sets": 2,
+    "saved_content": 1,
+    "profile_imports": 1
+  },
+  "warnings": []
+}

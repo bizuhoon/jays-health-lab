@@ -280,8 +280,39 @@
     }));
     localStorage.setItem(LEGACY_CUSTOM_KEY, JSON.stringify(user.nutrition.customFoods));
   }
-  function allFoods(){ return FOOD_DB.concat(user.nutrition.customFoods || []); }
-  function foodOf(name){ return allFoods().find(f=>f.name===name); }
+  function slugFood(value){
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g,"-")
+      .replace(/[^a-z0-9가-힣_-]/g,"")
+      .slice(0,80);
+  }
+  function stableFoodId(food, source){
+    if(food.id) return food.id;
+    const prefix = source === "custom" ? "custom" : "seed";
+    return `${prefix}-${slugFood(food.name)}-${slugFood(food.serving || "serving")}`;
+  }
+  function stableExerciseId(name, part){
+    return `exercise-${slugFood(part || "body")}-${slugFood(name || "movement")}`;
+  }
+  function normalizeFood(food, source){
+    return Object.assign({}, food, {
+      id: stableFoodId(food, source),
+      source: food.source || source
+    });
+  }
+  function allFoods(){
+    return (FOOD_DB || []).map(f=>normalizeFood(f,"seed"))
+      .concat((user.nutrition.customFoods || []).map(f=>normalizeFood(f,"custom")));
+  }
+  function foodOf(item){
+    const foods = allFoods();
+    if(item && typeof item === "object"){
+      return foods.find(f=>f.id===item.foodId) || foods.find(f=>f.name===item.name) || foods.find(f=>f.name===item.nameSnapshot);
+    }
+    return foods.find(f=>f.name===item);
+  }
   function fmt(n){ return Math.round(n).toLocaleString(); }
   function setMode(mode){
     document.querySelectorAll(".mode-tab").forEach(b=>b.classList.toggle("on", b.dataset.mode===mode));
@@ -334,7 +365,7 @@
       el.className = "r-item";
       el.innerHTML = `<span>${f.name}${f.custom?'<span class="custom-tag">내가 등록</span>':''} <small>${f.serving}</small></span><small>${f.kcal} kcal · P ${f.protein}g</small>`;
       el.onclick = ()=>{
-        user.nutrition.items.push({ name:f.name, meal:user.nutrition.activeMeal, n:1, date:todayId });
+        user.nutrition.items.push({ foodId:f.id, name:f.name, nameSnapshot:f.name, meal:user.nutrition.activeMeal, n:1, date:todayId });
         q.value=""; results.classList.remove("open"); save(); render();
       };
       results.appendChild(el);
@@ -361,8 +392,10 @@
       kcal, carb: parseFloat(cfCarb.value)||0, protein: parseFloat(cfProtein.value)||0,
       fat: parseFloat(cfFat.value)||0, fiber: parseFloat(cfFiber.value)||0,
     };
+    food.id = stableFoodId(food, "custom");
+    food.source = "custom";
     user.nutrition.customFoods.push(food);
-    user.nutrition.items.push({ name:food.name, meal:user.nutrition.activeMeal, n:1, date:todayId });
+    user.nutrition.items.push({ foodId:food.id, name:food.name, nameSnapshot:food.name, meal:user.nutrition.activeMeal, n:1, date:todayId });
     customForm.classList.remove("open"); clearCustomForm(); save(); render();
   };
   function clearCustomForm(){ customFields.forEach(el=>el.value=""); }
@@ -386,7 +419,9 @@
       id:`${Date.now()}`,
       date:todayId,
       part:user.training.activePart,
+      exerciseId:stableExerciseId(name, user.training.activePart),
       exercise:name,
+      exerciseSnapshot:name,
       sets:draftSets,
       volume
     });
@@ -422,7 +457,7 @@
     const cur = user.nutrition.items.map((it,i)=>({...it,i})).filter(it=>it.meal===user.nutrition.activeMeal);
     if(!cur.length){ logEl.innerHTML = `<div class="empty">${user.nutrition.activeMeal}에 먹은 음식을 검색해서 추가해 보세요</div>`; }
     cur.forEach(it=>{
-      const f = foodOf(it.name); if(!f) return;
+      const f = foodOf(it); if(!f) return;
       const row = document.createElement("div");
       row.className = "log-item";
       row.innerHTML = `
@@ -441,7 +476,7 @@
 
     const t = { kcal:0, carb:0, protein:0, fat:0, fiber:0 };
     user.nutrition.items.forEach(it=>{
-      const f = foodOf(it.name); if(!f) return;
+      const f = foodOf(it); if(!f) return;
       t.kcal+=f.kcal*it.n; t.carb+=f.carb*it.n; t.protein+=f.protein*it.n; t.fat+=f.fat*it.n; t.fiber+=f.fiber*it.n;
     });
     const g = GOALS[user.goals.nutrition];

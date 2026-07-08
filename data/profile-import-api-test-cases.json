@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "endpoint": "POST /api/profile-imports",
+  "defaultMemberId": "00000000-0000-4000-8000-000000000001",
+  "cases": [
+    {
+      "id": "unauthenticated",
+      "description": "Request has no signed-in Supabase user.",
+      "session": null,
+      "payload": null,
+      "expectedStatus": 401,
+      "expectedBody": {
+        "ok": false,
+        "code": "UNAUTHENTICATED",
+        "message": "Sign in required.",
+        "details": []
+      }
+    },
+    {
+      "id": "invalid-schema-version",
+      "description": "Payload uses unsupported schemaVersion.",
+      "session": {
+        "userId": "00000000-0000-4000-8000-000000000001"
+      },
+      "payload": {
+        "exportedAt": "2026-07-07T00:00:00.000Z",
+        "source": "jays-health-lab-local",
+        "schemaVersion": 1,
+        "currentUserId": "demo-local",
+        "users": {}
+      },
+      "expectedStatus": 400,
+      "expectedBody": {
+        "ok": false,
+        "code": "INVALID_PROFILE_EXPORT",
+        "messageIncludes": "schemaVersion",
+        "details": []
+      }
+    },
+    {
+      "id": "valid-minimal-import",
+      "description": "Valid single local user import returns summary counts.",
+      "session": {
+        "userId": "00000000-0000-4000-8000-000000000001"
+      },
+      "payload": {
+        "exportedAt": "2026-07-07T00:00:00.000Z",
+        "source": "jays-health-lab-local",
+        "schemaVersion": 2,
+        "currentUserId": "demo-local",
+        "users": {
+          "demo-local": {
+            "profile": {
+              "id": "demo-local",
+              "name": "Demo Member",
+              "createdAt": "2026-07-07T00:00:00.000Z"
+            },
+            "goals": {
+              "nutrition": "maintain"
+            },
+            "nutrition": {
+              "activeMeal": "breakfast",
+              "items": [
+                {
+                  "foodId": "seed-sample-chicken",
+                  "name": "Chicken Breast",
+                  "nameSnapshot": "Chicken Breast",
+                  "meal": "breakfast",
+                  "n": 1,
+                  "date": "2026-07-07"
+                }
+              ],
+              "customFoods": []
+            },
+            "training": {
+              "activePart": "chest",
+              "sessions": [
+                {
+                  "id": "sample-session",
+                  "date": "2026-07-07",
+                  "part": "chest",
+                  "exerciseId": "exercise-chest-bench-press",
+                  "exercise": "Bench Press",
+                  "exerciseSnapshot": "Bench Press",
+                  "sets": [
+                    {
+                      "weight": 60,
+                      "reps": 10
+                    },
+                    {
+                      "weight": 65,
+                      "reps": 8
+                    }
+                  ],
+                  "volume": 1120
+                }
+              ]
+            },
+            "content": {
+              "saved": [
+                "biomechanics-squat-hip-hinge"
+              ],
+              "categories": [
+                "biomechanics",
+                "nutrition_science",
+                "psychophysiology",
+                "anatomy"
+              ]
+            }
+          }
+        }
+      },
+      "expectedStatus": 200,
+      "expectedBody": {
+        "ok": true,
+        "memberId": "00000000-0000-4000-8000-000000000001",
+        "summary": {
+          "members": 1,
+          "member_goals": 1,
+          "custom_foods": 0,
+          "nutrition_logs": 1,
+          "training_sessions": 1,
+          "training_sets": 2,
+          "saved_content": 1,
+          "profile_imports": 1
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "volume-mismatch-warning",
+      "description": "Imported training volume differs from recomputed set volume.",
+      "session": {
+        "userId": "00000000-0000-4000-8000-000000000001"
+      },
+      "payloadRef": "valid-minimal-import",
+      "patch": {
+        "users.demo-local.training.sessions.0.volume": 999
+      },
+      "expectedStatus": 200,
+      "expectedBody": {
+        "ok": true,
+        "warningIncludes": "volume mismatch"
+      }
+    },
+    {
+      "id": "database-write-failure",
+      "description": "Import service catches a database write failure.",
+      "session": {
+        "userId": "00000000-0000-4000-8000-000000000001"
+      },
+      "payloadRef": "valid-minimal-import",
+      "simulate": {
+        "databaseFailure": true
+      },
+      "expectedStatus": 500,
+      "expectedBody": {
+        "ok": false,
+        "code": "IMPORT_FAILED",
+        "details": []
+      }
+    }
+  ]
+}
